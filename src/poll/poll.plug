@@ -4,3 +4,9 @@ Module = poll
 
 [Documentation]
 Description = let's decide what to do
+
+[Python]
+Version = 3
+
+[Errbot]
+min = 6.1.0

@@ -12,19 +12,24 @@ def drawbar(value: int, max_: int) -> str:
     return f"[{'█' * value_in_chr}{'▒' * (BAR_WIDTH - value_in_chr)}]"
 
 
+def _voter_id(identifier: Identifier) -> str:
+    """Return a pickle- and JSON-safe string identifier for a voter."""
+    return str(getattr(identifier, "aclattr", None) or identifier.person)
+
+
 class PollEntry:
     """Data object representing a poll that can be pickled."""
 
     def __init__(self) -> None:
         self._options: dict[str, int] = {}
-        self._has_voted: list[Identifier] = []
+        self._has_voted: list[str | Identifier] = []
 
     @property
     def options(self) -> dict[str, int]:
         return self._options
 
     @property
-    def has_voted(self) -> list[Identifier]:
+    def has_voted(self) -> list[str | Identifier]:
         return self._has_voted
 
     def __str__(self) -> str:
@@ -176,10 +181,11 @@ class Poll(BotPlugin):
 
             option = sorted(poll.options.keys())[choice - 1]
 
-            if msg.frm in poll.has_voted:
+            voter = _voter_id(msg.frm)
+            if voter in poll.has_voted or msg.frm in poll.has_voted:
                 return "You have already voted."
 
-            poll.has_voted.append(msg.frm)
+            poll.has_voted.append(voter)
             poll.options[option] += 1
 
             return f"{current_poll}:\n{poll}"

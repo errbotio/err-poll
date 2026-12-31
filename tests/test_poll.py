@@ -87,6 +87,11 @@ class _UnpickleableRoomOccupant(_DirectPerson, RoomOccupant):
     def room(self):
         return self._room
 
+    @property
+    def aclattr(self):
+        # Mirrors XMPPRoomOccupant, where aclattr returns the room JID for every occupant.
+        return str(self._room)
+
 
 class _LegacyVoter(Identifier):
     def __init__(self, person: str):
@@ -326,6 +331,13 @@ class TestPollCommands:
         assert poll_plugin.vote(group_msg, "1") == "You have already voted."
         dm_msg = Message(body="!vote 1", frm=_DirectPerson("alice"))
         assert poll_plugin.vote(dm_msg, "1") == "You have already voted."
+
+        # Another occupant in the same room can still vote (even if aclattr is shared).
+        other_occupant = _UnpickleableRoomOccupant("bob", room)
+        other_msg = Message(body="!vote 1", frm=other_occupant, to=room)
+        reply2 = poll_plugin.vote(other_msg, "1")
+        assert "1. Pizza (2 votes)" in reply2
+        assert poll_plugin["polls"]["Lunch"].has_voted == ["alice", "bob"]
 
     def test_vote_backwards_compatible_with_legacy_identifier_voter(self, testbot):
         testbot.push_message("!poll new Lunch")

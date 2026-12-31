@@ -14,7 +14,7 @@ def drawbar(value: int, max_: int) -> str:
 
 def _voter_id(identifier: Identifier) -> str:
     """Return a pickle- and JSON-safe string identifier for a voter."""
-    return str(getattr(identifier, "aclattr", None) or identifier.person)
+    return str(identifier.person)
 
 
 class PollEntry:
